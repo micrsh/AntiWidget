@@ -1,0 +1,12 @@
+{
+  "name": "antiwidget",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Google Antigravity CLI (agy) quota dashboard and multi-platform widgets",
+  "scripts": {
+    "start": "./start.sh",
+    "dev": "./start.sh --dev",
+    "build": "npm --prefix frontend run build",
+    "test": "node --no-warnings=ExperimentalWarning --test backend/test/backend.test.js"
+  }
+}

@@ -1,0 +1,75 @@
+# AntiWidget — KWGT Formulas (Android)
+# ============================================================
+# Setup in KWGT:
+#   1. Open your widget -> Globals tab -> add a Text global named: api
+#   2. Set gv(api) to your endpoint:
+#        - Local/Tailscale: http://100.x.y.z:3456/api/usage/current
+#        - With API_TOKEN:  http://100.x.y.z:3456/api/usage/current?token=YOUR_TOKEN
+#        - Firebase RTDB:   https://your-project-default-rtdb.firebasedatabase.app/agy_usage/current.json
+#   3. Copy & paste the formulas below into Text or Progress elements.
+# ============================================================
+
+## --- Gemini Quota (Primary) ---
+# Gemini 5h Remaining %:
+$wg(gv(api), json, .gemini_5h_pct)$%
+
+# Gemini 5h Reset Countdown:
+$wg(gv(api), json, .gemini_5h_reset_human)$
+
+# Gemini Weekly Remaining %:
+$wg(gv(api), json, .gemini_weekly_pct)$%
+
+# Gemini Weekly Reset Countdown:
+$wg(gv(api), json, .gemini_weekly_reset_human)$
+
+## --- Claude / GPT Quota ---
+# Claude/GPT 5h Remaining %:
+$wg(gv(api), json, .claude_gpt_5h_pct)$%
+
+# Claude/GPT 5h Reset Countdown:
+$wg(gv(api), json, .claude_gpt_5h_reset_human)$
+
+# Claude/GPT Weekly Remaining %:
+$wg(gv(api), json, .claude_gpt_weekly_pct)$%
+
+# Claude/GPT Weekly Reset Countdown:
+$wg(gv(api), json, .claude_gpt_weekly_reset_human)$
+
+## --- Summary & Metadata ---
+# Compact One-Line Label:
+AGY $wg(gv(api), json, .gemini_5h_pct)$% / $wg(gv(api), json, .gemini_weekly_pct)$%
+
+# Next Reset (earliest active bucket):
+Reset: $wg(gv(api), json, .next_reset_human)$
+
+# Lowest Bucket Summary:
+$wg(gv(api), json, .lowest_label)$: $wg(gv(api), json, .lowest_pct)$%
+
+# Data Source (cli | mock | fallback_mock):
+$wg(gv(api), json, .source)$
+
+# Updated Time (ISO prefix):
+$tc(cut, wg(gv(api), json, .updated_at), 11, 5)$
+
+## --- Color Formulas (Paint -> Color -> Formula) ---
+# Gemini 5h Status Color (Green > 50, Yellow 20-50, Red < 20):
+$if(wg(gv(api), json, .gemini_5h_status)=critical, #EF4444, if(wg(gv(api), json, .gemini_5h_status)=warning, #EAB308, #22C55E))$
+
+# Gemini Weekly Status Color:
+$if(wg(gv(api), json, .gemini_weekly_status)=critical, #EF4444, if(wg(gv(api), json, .gemini_weekly_status)=warning, #EAB308, #22C55E))$
+
+# Claude/GPT 5h Status Color:
+$if(wg(gv(api), json, .claude_gpt_5h_status)=critical, #EF4444, if(wg(gv(api), json, .claude_gpt_5h_status)=warning, #EAB308, #22C55E))$
+
+# Claude/GPT Weekly Status Color:
+$if(wg(gv(api), json, .claude_gpt_weekly_status)=critical, #EF4444, if(wg(gv(api), json, .claude_gpt_weekly_status)=warning, #EAB308, #22C55E))$
+
+# Overall Worst Status Color (for border / indicator dot):
+$if(wg(gv(api), json, .overall_status)=critical, #EF4444, if(wg(gv(api), json, .overall_status)=warning, #EAB308, #22C55E))$
+
+## --- Progress Bar Level (Style -> Progress -> Custom -> Level) ---
+# Gemini 5h Progress (0-100):
+$wg(gv(api), json, .gemini_5h_pct)$
+
+# Gemini Weekly Progress (0-100):
+$wg(gv(api), json, .gemini_weekly_pct)$
